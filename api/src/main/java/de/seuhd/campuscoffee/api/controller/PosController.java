@@ -22,6 +22,11 @@ public class PosController {
     private final PosService posService;
     private final PosDtoMapper posDtoMapper;
 
+    public PosController(PosService posService, PosDtoMapper posDtoMapper) {
+        this.posService = posService;
+        this.posDtoMapper = posDtoMapper;
+    }
+
     @GetMapping("")
     public ResponseEntity<List<PosDto>> getAll() {
         return ResponseEntity.ok(
@@ -32,16 +37,14 @@ public class PosController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<PosDto> getById(
-            @PathVariable Long id) {
+    public ResponseEntity<PosDto> getById(@PathVariable Long id) {
         return ResponseEntity.ok(
                 posDtoMapper.fromDomain(posService.getById(id))
         );
     }
 
     @PostMapping("")
-    public ResponseEntity<PosDto> create(
-            @RequestBody PosDto posDto) {
+    public ResponseEntity<PosDto> create(@RequestBody PosDto posDto) {
         PosDto created = upsert(posDto);
         return ResponseEntity
                 .created(getLocation(created.id()))
@@ -49,8 +52,7 @@ public class PosController {
     }
 
     @PostMapping("/import/osm/{nodeId}")
-    public ResponseEntity<PosDto> create(
-            @PathVariable Long nodeId) {
+    public ResponseEntity<PosDto> create(@PathVariable Long nodeId) {
         PosDto created = posDtoMapper.fromDomain(
                 posService.importFromOsmNode(nodeId)
         );
@@ -60,9 +62,7 @@ public class PosController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<PosDto> update(
-            @PathVariable Long id,
-            @RequestBody PosDto posDto) {
+    public ResponseEntity<PosDto> update(@PathVariable Long id, @RequestBody PosDto posDto) {
         if (!id.equals(posDto.id())) {
             throw new IllegalArgumentException("POS ID in path and body do not match.");
         }

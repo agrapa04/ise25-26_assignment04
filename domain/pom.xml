@@ -9,6 +9,14 @@
     </parent>
 
     <artifactId>domain</artifactId>
+    <dependencies>
+        <dependency>
+            <groupId>de.seuhd.campuscoffee</groupId>
+            <artifactId>application</artifactId>
+            <version>0.0.1</version>
+            <scope>compile</scope>
+        </dependency>
+    </dependencies>
 
     <build>
         <plugins>

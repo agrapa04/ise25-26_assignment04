@@ -8,6 +8,8 @@ import de.seuhd.campuscoffee.domain.exceptions.DuplicatePosNameException;
 import de.seuhd.campuscoffee.domain.exceptions.PosNotFoundException;
 import de.seuhd.campuscoffee.domain.ports.PosDataService;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
@@ -22,11 +24,19 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 class PosDataServiceImpl implements PosDataService {
+    private static final Logger log = LoggerFactory.getLogger(PosDataServiceImpl.class);
+
     private final PosRepository posRepository;
-    private final PosEntityMapper posEntityMapper;
+    private final PosEntityMapper mapper;
+
+    PosDataServiceImpl(PosRepository posRepository, PosEntityMapper posEntityMapper) {
+        this.posRepository = posRepository;
+        this.mapper = posEntityMapper;
+    }
 
     @Override
     public void clear() {
+        log.warn("Clearing POS repository");
         posRepository.deleteAllInBatch();
         posRepository.flush();
         posRepository.resetSequence();
@@ -35,14 +45,14 @@ class PosDataServiceImpl implements PosDataService {
     @Override
     public @NonNull List<Pos> getAll() {
         return posRepository.findAll().stream()
-                .map(posEntityMapper::fromEntity)
+                .map(mapper::fromEntity)
                 .toList();
     }
 
     @Override
     public @NonNull Pos getById(@NonNull Long id) throws PosNotFoundException {
         return posRepository.findById(id)
-                .map(posEntityMapper::fromEntity)
+                .map(mapper::fromEntity)
                 .orElseThrow(() -> new PosNotFoundException(id));
     }
 
@@ -52,8 +62,8 @@ class PosDataServiceImpl implements PosDataService {
         try {
             if (pos.id() == null) {
                 // Create new POS
-                return posEntityMapper.fromEntity(
-                        posRepository.saveAndFlush(posEntityMapper.toEntity(pos))
+                return mapper.fromEntity(
+                        posRepository.saveAndFlush(mapper.toEntity(pos))
                 );
             }
 
@@ -63,9 +73,9 @@ class PosDataServiceImpl implements PosDataService {
 
             // Use mapper to update entity fields automatically
             // Note: timestamps are managed by JPA lifecycle callbacks (@PreUpdate)
-            posEntityMapper.updateEntity(pos, posEntity);
+            mapper.updateEntity(pos, posEntity);
 
-            return posEntityMapper.fromEntity(posRepository.saveAndFlush(posEntity));
+            return mapper.fromEntity(posRepository.saveAndFlush(posEntity));
         } catch (DataIntegrityViolationException e) {
             // Translate database constraint violations to domain exceptions
             // This is the adapter's responsibility in hexagonal architecture

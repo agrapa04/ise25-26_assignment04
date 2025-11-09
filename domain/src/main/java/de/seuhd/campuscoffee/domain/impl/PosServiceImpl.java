@@ -26,8 +26,15 @@ import java.util.Objects;
 @Service
 @RequiredArgsConstructor
 public class PosServiceImpl implements PosService {
+    private static final Logger log = LoggerFactory.getLogger(PosServiceImpl.class);
+
     private final PosDataService posDataService;
     private final OsmDataService osmDataService;
+
+    public PosServiceImpl(PosDataService posDataService, OsmDataService osmDataService) {
+        this.posDataService = posDataService;
+        this.osmDataService = osmDataService;
+    }
 
     @Override
     public void clear() {
